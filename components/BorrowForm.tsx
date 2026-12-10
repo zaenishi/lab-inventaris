@@ -57,7 +57,7 @@ export default function BorrowForm({ item }: { item: { id: string; name: string;
         <div><label className="label" htmlFor="note">Catatan (opsional)</label><textarea id="note" rows={2} className="field" {...register('note')} /></div>
         <div><span className="label">Tanda tangan</span><SignaturePad key={sigKey} onChange={setSig} /></div>
         {err && <p className="err" role="alert">{err}</p>}
-        <motion.button ref={btn} className="btn-lime w-full !py-3 text-lg" disabled={isSubmitting || item.available < 1 || !!stage}
+        <motion.button ref={btn} className="btn-lime w-full !py-3 !transition-none text-lg" disabled={isSubmitting || item.available < 1 || !!stage}
           animate={stage ? (picked ? { scale: 0, opacity: 0 } : { scale: 0.3 }) : { scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 18 }} whileTap={{ scale: 0.97 }}>
           {item.available < 1 ? 'Stok habis' : isSubmitting ? 'Mengirim...' : 'Pinjam'}
         </motion.button>

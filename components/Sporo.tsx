@@ -147,7 +147,7 @@ export function Sporo({ mood = 'idle', size = 160, message, arms = 'auto', walki
               {/* kaki */}
               {[104, 136].map((x, i) => (
                 <g key={x} transform={`translate(${x} 184)`}>
-                  <motion.g animate={legSwing(i ? -22 : 22)} transition={{ duration: 0.42, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} style={{ originX: 0.5, originY: 0 }}>
+                  <motion.g animate={legSwing(i ? -22 : 22)} transition={walking && !reduced ? { duration: 0.42, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' } : { type: 'spring', stiffness: 200, damping: 16 }} style={{ originX: 0.5, originY: 0 }}>
                     <rect x="-8" y="0" width="16" height="22" rx="8" fill={K.body} stroke={K.line} strokeWidth="3" />
                     <ellipse cx="0" cy="25" rx="13" ry="7" fill={K.shoe} stroke={K.line} strokeWidth="3" />
                   </motion.g>

@@ -25,5 +25,5 @@ export async function GET() {
   sum.addRows([['Jenis barang', items.length], ['Total unit', items.reduce((s, i) => s + i.total, 0)], ['Sedang dipinjam', items.reduce((s, i) => s + i.borrowed, 0)]]);
   sum.getColumn(1).width = 22;
   const buf = await wb.xlsx.writeBuffer();
-  return new Response(buf, { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="inventaris.xlsx"' } });
+  return new Response(new Uint8Array(buf as unknown as ArrayBuffer), { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename="inventaris.xlsx"' } });
 }

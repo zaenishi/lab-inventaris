@@ -42,3 +42,9 @@ Semua di `config.js`: branding awal, zona waktu, batas dan durasi pinjam, tujuan
 - Pembatas percobaan PIN memakai memori per instance. Untuk produksi dengan banyak instance, ganti dengan Upstash.
 - Balasan YA dari peminjam di WhatsApp langsung menandai barang kembali tanpa PIN; pengurus tetap perlu memeriksa kondisi barang.
 - Adapter Firebase berupa kerangka; yang aktif adalah Supabase.
+
+## Bila build atau jalan lokal bermasalah
+- Gunakan Node 18.18 atau lebih baru, lalu `pnpm install` ulang dari folder ini (bukan dari `bot/`).
+- Halaman kosong atau galat 500: periksa `.env.local` (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PIN`, `ADMIN_SECRET`) dan pastikan `schema.sql` sudah dijalankan.
+- Galat "relation ... does not exist" atau kolom bot tidak ada: jalankan `supabase/migration-v2.sql`.
+- Setelah mengubah `.env.local`, restart `pnpm dev`.

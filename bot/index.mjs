@@ -124,8 +124,8 @@ async function onMessages({ messages, type }) {
     if (!yes && !no) continue;
     const { data: last } = await sb.from('bot_messages').select('borrowing_id').eq('phone', phone).eq('direction', 'out').like('kind', 'rule:%').not('borrowing_id', 'is', null).order('created_at', { ascending: false }).limit(1);
     let b = null;
-    if (last?.[0]) ({ data: b } = await sb.from('borrowings').select('id,name').eq('id', last[0].borrowing_id).eq('status', 'active').maybeSingle());
-    if (!b) ({ data: [b = null] = [] } = await sb.from('borrowings').select('id,name').eq('phone', phone).eq('status', 'active').order('due_at').limit(1));
+    if (last?.[0]) { const { data: one } = await sb.from('borrowings').select('id,name').eq('id', last[0].borrowing_id).eq('status', 'active').maybeSingle(); b = one ?? null; }
+    if (!b) { const { data: alt } = await sb.from('borrowings').select('id,name').eq('phone', phone).eq('status', 'active').order('due_at').limit(1); b = alt?.[0] ?? null; }
     if (!b) continue;
     let reply;
     if (yes) {

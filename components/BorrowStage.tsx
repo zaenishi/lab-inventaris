@@ -81,12 +81,12 @@ export default function BorrowStage({ from, label, onPicked, activate, summary, 
       <SporeBurst show={burst} />
       {phase !== 'end' && (
         <>
-          <motion.div className="absolute left-0 top-0" animate={ctrl}>
+          <motion.div className="absolute left-0 top-0" initial={{ x: g.vw + 20, y: g.py }} animate={ctrl}>
             <Sporo size={g.S} mood={mood} arms={arms} walking={walking} flip={flip} message={msg} held={held ? <motion.div initial={{ scale: 0.4, y: 10 }} animate={{ scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>{pill}</motion.div> : undefined} />
           </motion.div>
           {placed && (
             <motion.button onClick={press} disabled={phase !== 'ready'} aria-label="Aktifkan peminjaman"
-              className="btn-lime absolute z-[5] !rounded-[26px] text-xl" style={{ left: g.bl, top: g.bt, width: g.bw, height: g.bh }}
+              className="btn-lime absolute z-[5] !rounded-[26px] !transition-none text-xl" style={{ left: g.bl, top: g.bt, width: g.bw, height: g.bh }}
               initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1, scaleY: [1, 0.8, 1.06, 1] }} transition={{ y: { type: 'spring', stiffness: 320, damping: 14 }, scaleY: { duration: 0.5, delay: 0.12 } }} whileTap={{ scale: 0.94, y: 5 }}>
               {phase === 'ready' && <motion.span aria-hidden className="absolute inset-0 rounded-[26px] border-2 border-lime" animate={{ scale: [1, 1.14], opacity: [0.7, 0] }} transition={{ duration: 1.4, repeat: Infinity }} />}
               {phase === 'done' ? <><Icon n="check" size={26} /> Aktif</> : phase === 'busy' ? 'Mencatat...' : 'Aktifkan peminjaman'}

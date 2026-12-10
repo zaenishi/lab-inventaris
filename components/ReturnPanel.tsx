@@ -46,7 +46,7 @@ export default function ReturnPanel({ b, isAdmin }: { b: Borrowing; isAdmin: boo
       <AnimatePresence>
         {(stage === 'warn' || stage === 'thanks') && (
           <motion.div className="fixed inset-0 z-50 flex flex-col items-center justify-end overflow-hidden bg-ink/45 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.div className="flex w-full max-w-sm flex-col items-center px-4" style={{ marginBottom: '18dvh' }} initial={{ y: '90dvh' }} animate={{ y: 0 }} exit={{ y: '90dvh' }} transition={{ type: 'spring', stiffness: 38, damping: 10, delay: 0.25 }}>
+            <motion.div className="flex w-full max-w-sm flex-col items-center px-4" style={{ marginBottom: '18dvh' }} initial={{ y: 800 }} animate={{ y: 0 }} exit={{ y: 800 }} transition={{ type: 'spring', stiffness: 38, damping: 10, delay: 0.25 }}>
               <div className="mb-3 mt-24">
                 <Sporo size={Math.min(190, 150)} mood={stage === 'thanks' ? 'celebrate' : late ? 'sad' : 'warning'}
                   message={stage === 'thanks' ? 'Makasih! Barangnya sudah pulang.' : late ? `${config.mascot.dialogs.late} ${config.mascot.dialogs.returnWarning}` : config.mascot.dialogs.returnWarning} />
