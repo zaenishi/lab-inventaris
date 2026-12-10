@@ -7,8 +7,8 @@ export default async function Kembali({ params }: { params: { id: string } }) {
   const b = await db.getBorrowing(params.id);
   if (!b) notFound();
   return (
-    <main className="mx-auto max-w-md px-5 py-8">
-      <h1 className="mb-4 text-3xl font-bold">Pengembalian</h1>
+    <main className="mx-auto max-w-lg px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+      <h1 className="h-page mb-5">Pengembalian</h1>
       <ReturnPanel b={b} isAdmin={isAdmin()} />
     </main>
   );

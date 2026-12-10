@@ -5,8 +5,11 @@ create table borrowers (phone text primary key, name text not null, kelas text n
 create table borrowings (id uuid primary key default gen_random_uuid(), item_id uuid not null references items(id), name text not null, kelas text not null, phone text not null, qty int not null check (qty > 0), purpose text not null, note text, signature text, status text not null default 'pending' check (status in ('pending','active','returned')), borrowed_at timestamptz default now(), due_at timestamptz, returned_at timestamptz);
 create table returns (id uuid primary key default gen_random_uuid(), borrowing_id uuid references borrowings(id), damaged boolean default false, note text, returned_at timestamptz default now());
 create table damage_reports (id uuid primary key default gen_random_uuid(), borrowing_id uuid references borrowings(id), item_id uuid references items(id), note text, created_at timestamptz default now());
-create table bot_sessions (id text primary key, phone text, creds jsonb, updated_at timestamptz default now());
-create table bot_messages (id uuid primary key default gen_random_uuid(), borrowing_id uuid, direction text, body text, created_at timestamptz default now());
+create table bot_sessions (id text primary key default 'main', phone text, status text not null default 'disconnected', pairing_code text, pairing_request text, updated_at timestamptz default now());
+create table bot_auth (key text primary key, value jsonb not null);
+create table bot_messages (id uuid primary key default gen_random_uuid(), borrowing_id uuid, phone text, direction text not null check (direction in ('in','out')), kind text, body text not null, status text not null default 'sent', created_at timestamptz default now());
+create index bot_messages_created on bot_messages (created_at desc);
+create index borrowings_status on borrowings (status);
 create table settings (key text primary key, value jsonb);
 create table activity_log (id uuid primary key default gen_random_uuid(), action text not null, detail text, created_at timestamptz default now());
 
@@ -19,6 +22,7 @@ alter table returns enable row level security;
 alter table damage_reports enable row level security;
 alter table bot_sessions enable row level security;
 alter table bot_messages enable row level security;
+alter table bot_auth enable row level security;
 alter table settings enable row level security;
 alter table activity_log enable row level security;
 -- Publik hanya boleh membaca kolom aman dari items.

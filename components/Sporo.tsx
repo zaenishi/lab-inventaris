@@ -1,45 +1,76 @@
 'use client';
-import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import config from '@/config';
 
 export type Mood = 'idle' | 'happy' | 'excited' | 'thinking' | 'warning' | 'sleepy' | 'celebrate' | 'sad' | 'shy' | 'curious';
-const LIME = '#B8F03C';
+export type Arms = 'auto' | 'rest' | 'up' | 'wave' | 'point' | 'present' | 'reach' | 'hold' | 'think' | 'stop' | 'limp' | 'cover';
 
-function Eyes({ mood, still }: { mood: Mood; still: boolean }) {
-  const arc = (d: string, x: number) => <path key={x} d={d} transform={`translate(${x} 0)`} stroke={LIME} strokeWidth="4" strokeLinecap="round" fill="none" />;
-  if (['happy', 'excited', 'celebrate', 'shy'].includes(mood)) return <>{arc('M-8 3Q0 -7 8 3', 76)}{arc('M-8 3Q0 -7 8 3', 124)}</>;
-  if (mood === 'sad') return <>{arc('M-8 -2Q0 8 8 -2', 76)}{arc('M-8 -2Q0 8 8 -2', 124)}</>;
-  if (mood === 'sleepy') return <>{arc('M-8 0H8', 76)}{arc('M-8 0H8', 124)}</>;
-  const big = mood === 'curious' || mood === 'thinking';
-  const blink = still ? {} : { scaleY: [1, 1, 0.1, 1], transition: { duration: 4, repeat: Infinity, times: [0, 0.9, 0.94, 1] } };
+const K = { cap: '#D8342B', capDark: '#A81F1A', spot: '#FFF8EA', body: '#F4E8D0', shade: '#DCC9A3', line: '#3A1D17', screen: '#14201B', led: '#B8F03C', shoe: '#5B3A2E', blush: '#FF8FA3', bulb: '#FFD54A' };
+
+// Sudut putar tiap lengan (derajat). Array dengan banyak nilai = ayunan berulang, satu nilai = pose tahan (spring).
+const POSES: Record<Exclude<Arms, 'auto'>, { l: number[]; r: number[]; t?: number }> = {
+  rest: { l: [6, 14, 6], r: [-6, -14, -6], t: 3.4 },
+  up: { l: [150, 164, 150], r: [-150, -164, -150], t: 0.5 },
+  wave: { l: [8], r: [-125, -168, -125], t: 0.42 },
+  point: { l: [8], r: [-96] },
+  present: { l: [8], r: [-150, -160, -150], t: 1.5 },
+  reach: { l: [-38], r: [38] },
+  hold: { l: [-54], r: [54] },
+  think: { l: [6], r: [118, 124, 118], t: 2.4 },
+  stop: { l: [8], r: [-132, -148, -132], t: 0.4 },
+  limp: { l: [3, 5, 3], r: [-3, -5, -3], t: 4.5 },
+  cover: { l: [-108], r: [108] },
+};
+const MOOD_ARMS: Record<Mood, Exclude<Arms, 'auto'>> = { idle: 'rest', happy: 'rest', excited: 'up', thinking: 'think', warning: 'stop', sleepy: 'limp', celebrate: 'up', sad: 'limp', shy: 'cover', curious: 'rest' };
+const CAP_TILT: Partial<Record<Mood, number>> = { sad: -5, shy: 5, curious: 6, thinking: -4, sleepy: -6 };
+const MOUTH: Record<Mood, string> = {
+  idle: 'M112 105Q120 111 128 105', happy: 'M108 102Q120 116 132 102', excited: 'M108 102Q120 118 132 102Z', thinking: 'M113 107H127', warning: 'M115 106a5 4 0 1 0 10 0a5 4 0 1 0-10 0',
+  sleepy: 'M116 106Q120 109 124 106', celebrate: 'M108 102Q120 118 132 102Z', sad: 'M112 111Q120 103 128 111', shy: 'M114 105Q120 109 126 105', curious: 'M115 107Q120 103 125 107',
+};
+const STAR = 'M0-7L2-2L7 0L2 2L0 7L-2 2L-7 0L-2-2Z';
+
+function Face({ m, reduced }: { m: Mood; reduced: boolean }) {
+  const blink = reduced ? {} : { animate: { scaleY: [1, 1, 0.08, 1] }, transition: { duration: 4.2, repeat: Infinity, times: [0, 0.9, 0.94, 1] } };
+  const stroke = { stroke: K.led, strokeWidth: 4.5, strokeLinecap: 'round' as const, fill: 'none' };
+  const up = (cx: number) => <path d={`M${cx - 8} 95Q${cx} 83 ${cx + 8} 95`} {...stroke} />;
+  const down = (cx: number) => <path d={`M${cx - 8} 88Q${cx} 98 ${cx + 8} 88`} {...stroke} />;
+  const flat = (cx: number) => <path d={`M${cx - 8} 92H${cx + 8}`} {...stroke} />;
+  const rect = (cx: number, w = 14, h = 18) => <motion.rect x={cx - w / 2} y={92 - h / 2} width={w} height={h} rx={w / 2.3} fill={K.led} {...blink} />;
+  let eyes: ReactNode;
+  if (m === 'happy' || m === 'excited' || m === 'celebrate' || m === 'shy') eyes = <>{up(100)}{up(140)}</>;
+  else if (m === 'sad') eyes = <>{down(100)}{down(140)}</>;
+  else if (m === 'sleepy') eyes = <>{flat(100)}{flat(140)}</>;
+  else if (m === 'thinking') eyes = <>{rect(100, 14, 18)}{flat(140)}</>;
+  else if (m === 'curious') eyes = <>{rect(100, 12, 15)}{rect(140, 18, 24)}</>;
+  else if (m === 'warning') eyes = <>{rect(100, 16, 20)}{rect(140, 16, 20)}<path d="M90 78L110 82M150 78L130 82" {...stroke} strokeWidth={3} /></>;
+  else eyes = <>{rect(100)}{rect(140)}</>;
+  const open = m === 'excited' || m === 'celebrate';
   return (
     <>
-      <motion.rect x={69} y={-7} width={14} height={mood === 'warning' ? 18 : 14} rx={4} fill={LIME} animate={blink} style={{ originY: 0.5, transformBox: 'fill-box' }} />
-      <motion.rect x={117} y={big ? -10 : -7} width={big ? 20 : 14} height={big ? 20 : 14} rx={4} fill={LIME} animate={blink} style={{ originY: 0.5, transformBox: 'fill-box' }} />
+      {eyes}
+      <path d={MOUTH[m]} stroke={K.led} strokeWidth={3.5} strokeLinecap="round" fill={open ? K.led : 'none'} />
+      {m === 'shy' && <><ellipse cx="82" cy="104" rx="7" ry="4" fill={K.blush} opacity=".8" /><ellipse cx="158" cy="104" rx="7" ry="4" fill={K.blush} opacity=".8" /></>}
+      {m === 'sad' && <motion.circle cx="146" cy="99" r="2.6" fill="#7DD3FC" animate={reduced ? {} : { y: [0, 12], opacity: [1, 0] }} transition={{ duration: 1.8, repeat: Infinity }} />}
     </>
   );
 }
 
-const mouth: Record<Mood, string> = {
-  idle: 'M90 20Q100 26 110 20', happy: 'M88 18Q100 32 112 18', excited: 'M86 16Q100 36 114 16Z', thinking: 'M92 22H108', warning: 'M90 24Q100 16 110 24',
-  sleepy: 'M95 22Q100 26 105 22', celebrate: 'M86 16Q100 36 114 16Z', sad: 'M90 26Q100 16 110 26', shy: 'M94 22Q100 26 106 22', curious: 'M96 22Q100 18 104 22',
-};
-
 export function SporeBurst({ show }: { show: boolean }) {
   const reduced = useReducedMotion();
   if (reduced) return null;
+  const cols = [K.cap, K.led, K.spot, K.bulb];
   return (
     <AnimatePresence>
       {show && (
-        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center" aria-hidden>
-          {Array.from({ length: 22 }).map((_, i) => {
-            const a = (i / 22) * Math.PI * 2, r = 120 + (i % 4) * 50;
+        <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center" aria-hidden>
+          {Array.from({ length: 28 }).map((_, i) => {
+            const a = (i / 28) * Math.PI * 2, r = 110 + (i % 5) * 48;
             return (
-              <motion.span key={i} className="absolute h-3 w-3 rounded-full" style={{ background: i % 3 ? LIME : '#7A5230' }}
+              <motion.span key={i} className="absolute h-3 w-3 rounded-full" style={{ background: cols[i % 4] }}
                 initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
-                animate={{ x: Math.cos(a) * r, y: Math.sin(a) * r - 30, scale: [0, 1.3, 0.6], opacity: [1, 1, 0] }}
-                transition={{ duration: 1.3, ease: 'easeOut' }} />
+                animate={{ x: Math.cos(a) * r, y: Math.sin(a) * r + 40, scale: [0, 1.3, 0.5], opacity: [1, 1, 0] }}
+                transition={{ duration: 1.4, ease: 'easeOut' }} />
             );
           })}
         </div>
@@ -48,65 +79,117 @@ export function SporeBurst({ show }: { show: boolean }) {
   );
 }
 
-export function Sporo({ mood = 'idle', size = 160, message, onClick }: { mood?: Mood; size?: number; message?: string; onClick?: () => void }) {
-  const reduced = useReducedMotion() && config.mascot.reducedMotionFallback;
+type Props = { mood?: Mood; size?: number; message?: string; arms?: Arms; walking?: boolean; flip?: boolean; held?: ReactNode; still?: boolean; bubble?: 'center' | 'right'; onClick?: () => void };
+
+export function Sporo({ mood = 'idle', size = 160, message, arms = 'auto', walking = false, flip = false, held, still, bubble = 'center', onClick }: Props) {
+  const rm = useReducedMotion();
+  const reduced = !!(still || (rm && config.mascot.reducedMotionFallback));
   const [clicks, setClicks] = useState(0);
   const [egg, setEgg] = useState(false);
-  const [bubble, setBubble] = useState<string | undefined>(undefined);
-  const energetic = mood === 'excited' || mood === 'celebrate' || egg;
+  const [poke, setPoke] = useState(false);
+  const [line, setLine] = useState<string>();
+  const ref = useRef<HTMLDivElement>(null);
+  const sx = useMotionValue(0), sy = useMotionValue(0);
+  const ex = useSpring(sx, { stiffness: 170, damping: 16 }), ey = useSpring(sy, { stiffness: 170, damping: 16 });
 
+  useEffect(() => { // mata mengikuti kursor / jari
+    if (reduced) return;
+    const h = (e: PointerEvent) => {
+      const el = ref.current; if (!el) return;
+      const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.4), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 200);
+      sx.set((dx / d) * 5 * k * (flip ? -1 : 1)); sy.set((dy / d) * 3 * k);
+    };
+    window.addEventListener('pointermove', h, { passive: true });
+    return () => window.removeEventListener('pointermove', h);
+  }, [reduced, flip, sx, sy]);
+
+  const m: Mood = egg || poke ? 'celebrate' : mood;
+  const pose = POSES[arms === 'auto' ? MOOD_ARMS[m] : arms];
+  const energetic = !walking && (m === 'excited' || m === 'celebrate');
   const tap = () => {
     onClick?.();
-    const n = clicks + 1;
-    setClicks(n);
+    setPoke(true); setTimeout(() => setPoke(false), 800);
+    const n = clicks + 1; setClicks(n);
     if (config.mascot.enableEasterEgg && n >= 5) {
-      setClicks(0); setEgg(true); setBubble('Sporo joget dulu~ 🍄💃');
-      setTimeout(() => { setEgg(false); setBubble(undefined); }, 2600);
+      setClicks(0); setEgg(true); setLine('Sporo joget dulu!');
+      setTimeout(() => { setEgg(false); setLine(undefined); }, 3000);
     }
   };
-  const text = bubble ?? message;
-  const bob = reduced ? {} : { y: energetic ? [0, -14, 0] : [0, -3, 0], scaleY: energetic ? [1, 1.04, 0.96, 1] : [1, 1.02, 1], rotate: egg ? [0, -12, 12, -12, 12, 0] : 0 };
+  const text = line ?? message;
+  const armT = (v: number[]) => (v.length > 1 && !reduced ? { duration: pose.t ?? 2, repeat: Infinity, repeatType: 'mirror' as const, ease: 'easeInOut' as const } : { type: 'spring' as const, stiffness: 110, damping: 9 });
+  const dur = walking ? 0.42 : energetic ? 0.8 : m === 'sad' || m === 'sleepy' ? 4.2 : 3.2;
+  const bob = reduced ? {} : walking ? { y: [0, -7, 0], rotate: [1.6, -1.6, 1.6] }
+    : energetic ? { y: [0, -26, 0, 0], scaleY: [1, 1.06, 0.9, 1], scaleX: [1, 0.96, 1.07, 1] }
+    : egg ? { rotate: [0, -9, 9, -9, 9, 0] } : { y: [0, -4, 0], scaleY: [1, 1.015, 1] };
+  const times = energetic ? [0, 0.45, 0.82, 1] : undefined;
+  const capSway = reduced ? {} : { rotate: [(CAP_TILT[m] ?? 0) - 1.5, (CAP_TILT[m] ?? 0) + 1.5, (CAP_TILT[m] ?? 0) - 1.5], scaleY: [1, 1.025, 1] };
+  const legSwing = (a: number) => (reduced || !walking ? { rotate: 0 } : { rotate: [a, -a, a] });
+  const H = size * (232 / 240);
 
   return (
-    <div className="inline-flex flex-col items-center">
+    <div ref={ref} className="relative inline-block" style={{ width: size, height: H }}>
       <AnimatePresence mode="wait">
         {text && (
-          <motion.p key={text} role="status" initial={{ opacity: 0, y: 8, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="relative mb-2 max-w-[17rem] rounded-cap border-2 border-mossdeep bg-sporelight px-4 py-2 text-center text-sm font-semibold">
+          <motion.p key={text} role="status" initial={{ opacity: 0, y: 10, scale: 0.85 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+            className={`absolute bottom-full z-10 mb-1 w-max max-w-[15rem] rounded-cap border-2 border-edge bg-panel px-3 py-2 text-center text-sm font-semibold leading-snug text-ink ${bubble === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>
             {text}
           </motion.p>
         )}
       </AnimatePresence>
-      <motion.button type="button" onClick={tap} aria-label={`${config.mascot.name}, maskot lab`} whileHover={reduced ? undefined : { scale: 1.06, rotate: -2 }}
-        whileTap={reduced ? undefined : { scale: 0.92 }} animate={bob} transition={{ duration: energetic ? 0.7 : 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ width: size, height: size * 1.1, background: 'none', border: 0, transformOrigin: '50% 100%' }}>
-        <svg viewBox="0 0 200 220" width="100%" height="100%" role="img" aria-hidden>
-          {/* antena spora */}
-          <motion.g animate={reduced ? {} : { rotate: [-6, 6, -6] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }} style={{ transformOrigin: '100px 40px' }}>
-            <line x1="100" y1="40" x2="100" y2="14" stroke="#16240F" strokeWidth="4" />
-            <circle cx="100" cy="10" r="7" fill={LIME} stroke="#16240F" strokeWidth="3" />
-          </motion.g>
-          {/* tudung jamur */}
-          <path d="M18 100C18 52 56 34 100 34s82 18 82 66z" fill={mood === 'warning' ? '#7A5230' : '#2F4A2B'} stroke="#16240F" strokeWidth="4" />
-          <circle cx="58" cy="70" r="9" fill="#E8EDDA" /><circle cx="128" cy="62" r="7" fill="#E8EDDA" /><circle cx="152" cy="88" r="5" fill="#E8EDDA" />
-          {/* badan robot */}
-          <rect x="44" y="100" width="112" height="82" rx="18" fill="#C9D3B2" stroke="#16240F" strokeWidth="4" />
-          <rect x="56" y="110" width="88" height="46" rx="12" fill="#16240F" />
-          <g transform="translate(0 124)"><Eyes mood={mood} still={!!reduced} />
-            <path d={mouth[mood]} transform="translate(0 6)" stroke={LIME} strokeWidth="3.5" strokeLinecap="round" fill={mood === 'excited' || mood === 'celebrate' ? LIME : 'none'} /></g>
-          {mood === 'shy' && <><circle cx="64" cy="146" r="6" fill="#E9A23B" opacity=".7" /><circle cx="136" cy="146" r="6" fill="#E9A23B" opacity=".7" /></>}
-          {mood === 'warning' && <text x="100" y="178" textAnchor="middle" fontSize="18" fontWeight="800" fill="#7A5230">!</text>}
-          {/* kaki + lengan */}
-          <rect x="62" y="182" width="22" height="22" rx="8" fill="#2F4A2B" stroke="#16240F" strokeWidth="4" />
-          <rect x="116" y="182" width="22" height="22" rx="8" fill="#2F4A2B" stroke="#16240F" strokeWidth="4" />
-          <motion.rect x="26" y="116" width="16" height="44" rx="8" fill="#C9D3B2" stroke="#16240F" strokeWidth="4" animate={energetic && !reduced ? { rotate: [0, -35, 0] } : {}} transition={{ duration: 0.6, repeat: Infinity }} style={{ transformOrigin: '34px 120px' }} />
-          <motion.rect x="158" y="116" width="16" height="44" rx="8" fill="#C9D3B2" stroke="#16240F" strokeWidth="4" animate={energetic && !reduced ? { rotate: [0, 35, 0] } : {}} transition={{ duration: 0.6, repeat: Infinity }} style={{ transformOrigin: '166px 120px' }} />
-        </svg>
-        {!reduced && [0, 1, 2].map((i) => (
-          <motion.span key={i} aria-hidden className="pointer-events-none absolute rounded-full bg-lime" style={{ width: 6, height: 6, left: `${30 + i * 20}%`, top: '10%' }}
-            animate={{ y: [0, -40, -70], opacity: [0, 0.9, 0], x: [0, i % 2 ? 10 : -10, 0] }} transition={{ duration: 3.5, repeat: Infinity, delay: i * 1.1 }} />
-        ))}
+      <motion.div aria-hidden className="absolute bottom-0 left-1/2 h-[5%] w-[56%] -translate-x-1/2 rounded-[50%] bg-black/25"
+        animate={reduced ? {} : { scaleX: energetic ? [1, 0.7, 1, 1] : [1, 0.9, 1], opacity: energetic ? [0.5, 0.25, 0.5, 0.5] : [0.5, 0.4, 0.5] }} transition={{ duration: dur, repeat: Infinity, times }} />
+      <motion.button type="button" onClick={tap} aria-label={`${config.mascot.name}, maskot lab`} className="absolute inset-0 block cursor-pointer"
+        style={{ originX: 0.5, originY: 1 }} whileHover={reduced ? undefined : { scale: 1.05 }} whileTap={reduced ? undefined : { scale: 0.94 }}>
+        <motion.div className="h-full w-full" style={{ originX: 0.5, originY: 1 }} animate={bob} transition={{ duration: dur, repeat: Infinity, ease: 'easeInOut', times }}>
+          <motion.div className="h-full w-full" animate={{ scaleX: flip ? -1 : 1 }} transition={{ type: 'spring', stiffness: 220, damping: 18 }}>
+            <svg viewBox="0 0 240 232" width="100%" height="100%" role="img" aria-hidden="true" style={{ overflow: 'visible' }}>
+              {/* kaki */}
+              {[104, 136].map((x, i) => (
+                <g key={x} transform={`translate(${x} 184)`}>
+                  <motion.g animate={legSwing(i ? -22 : 22)} transition={{ duration: 0.42, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }} style={{ originX: 0.5, originY: 0 }}>
+                    <rect x="-8" y="0" width="16" height="22" rx="8" fill={K.body} stroke={K.line} strokeWidth="3" />
+                    <ellipse cx="0" cy="25" rx="13" ry="7" fill={K.shoe} stroke={K.line} strokeWidth="3" />
+                  </motion.g>
+                </g>
+              ))}
+              {/* badan */}
+              <rect x="88" y="128" width="64" height="62" rx="18" fill={K.body} stroke={K.line} strokeWidth="3.5" />
+              <rect x="100" y="146" width="40" height="26" rx="9" fill={K.shade} stroke={K.line} strokeWidth="2.5" />
+              {[110, 120, 130].map((x, i) => (
+                <motion.circle key={x} cx={x} cy="159" r="3.4" fill={[K.led, K.bulb, K.cap][i]} animate={reduced ? {} : { opacity: [0.35, 1, 0.35] }} transition={{ duration: 1.8, repeat: Infinity, delay: i * 0.3 }} />
+              ))}
+              {/* topi */}
+              <motion.g animate={capSway} transition={{ duration: dur, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }} style={{ originX: 0.5, originY: 1 }}>
+                <motion.g animate={reduced ? {} : { rotate: [-8, 8, -8] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }} style={{ originX: 0.5, originY: 1 }}>
+                  <line x1="120" y1="26" x2="120" y2="6" stroke={K.line} strokeWidth="3.5" strokeLinecap="round" />
+                  <motion.circle cx="120" cy="5" r="11" fill={K.bulb} animate={reduced ? {} : { opacity: [0.15, 0.4, 0.15], scale: [1, 1.35, 1] }} transition={{ duration: 1.6, repeat: Infinity }} />
+                  <circle cx="120" cy="5" r="6" fill={K.bulb} stroke={K.line} strokeWidth="3" />
+                </motion.g>
+                <path d="M14 124C14 56 66 22 120 22s106 34 106 102z" fill={K.cap} stroke={K.line} strokeWidth="4" />
+                <path d="M34 90C38 62 62 40 96 34" stroke="#fff" strokeOpacity=".28" strokeWidth="6" strokeLinecap="round" fill="none" />
+                <rect x="10" y="114" width="220" height="20" rx="10" fill={K.capDark} stroke={K.line} strokeWidth="4" />
+                {[[46, 92, 11], [196, 90, 10], [120, 46, 12], [78, 54, 8], [164, 52, 9], [208, 66, 6]].map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={K.spot} />)}
+                <rect x="64" y="72" width="112" height="46" rx="23" fill={K.screen} stroke={K.line} strokeWidth="3" />
+                <motion.g style={{ x: ex, y: ey }}><Face m={m} reduced={reduced} /></motion.g>
+                {m === 'sleepy' && !reduced && <motion.text x="188" y="64" fontSize="20" fontWeight="800" fill={K.spot} animate={{ y: [0, -24], opacity: [0, 1, 0] }} transition={{ duration: 2.6, repeat: Infinity }}>z</motion.text>}
+                {m === 'thinking' && !reduced && [0, 1, 2].map((i) => <motion.circle key={i} cx={196 + i * 10} cy={40 - i * 12} r={3 + i} fill={K.spot} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.25 }} />)}
+                {m === 'celebrate' && !reduced && [[30, 52], [212, 44], [120, 2]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><motion.path d={STAR} fill={K.bulb} animate={{ rotate: [0, 90], scale: [0.6, 1.3, 0.6] }} transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.25 }} style={{ originX: 0.5, originY: 0.5 }} /></g>)}
+              </motion.g>
+              {/* lengan */}
+              {[{ x: 84, v: pose.l, s: 1 }, { x: 156, v: pose.r, s: -1 }].map(({ x, v }, i) => (
+                <g key={i} transform={`translate(${x} 150)`}>
+                  <motion.g animate={{ rotate: reduced ? v[0] : v }} transition={armT(v)} style={{ originX: 0.5, originY: 0.08 }}>
+                    <rect x="-6.5" y="-3" width="13" height="38" rx="6.5" fill={K.body} stroke={K.line} strokeWidth="3" />
+                    <circle cx="0" cy="38" r="8.5" fill={K.body} stroke={K.line} strokeWidth="3" />
+                    <circle cx="0" cy="0" r="4" fill={K.shade} stroke={K.line} strokeWidth="2" />
+                  </motion.g>
+                </g>
+              ))}
+            </svg>
+          </motion.div>
+          {held && <div className="pointer-events-none absolute left-1/2 top-[70%] z-[1] -translate-x-1/2 -translate-y-1/2">{held}</div>}
+        </motion.div>
       </motion.button>
     </div>
   );

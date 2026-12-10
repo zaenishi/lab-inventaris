@@ -1,6 +1,11 @@
 export type ItemStat = { id: string; name: string; category: string; total: number; printed: boolean; borrowed: number; available: number; freq: number; topClass: string | null; topPurpose: string | null; trend: number[] };
 export type Borrowing = { id: string; item_id: string; item_name: string; name: string; kelas: string; phone: string; qty: number; purpose: string; note: string | null; status: 'pending' | 'active' | 'returned'; borrowed_at: string; due_at: string | null; returned_at: string | null; late_days: number };
 export type NewBorrowing = { itemId: string; name: string; kelas: string; phone: string; qty: number; purpose: string; note?: string; signature?: string };
+export type ImportRow = { name: string; category: string; total: number };
+export type Activity = { id: string; action: string; detail: string | null; created_at: string };
+export type ReturnRow = { id: string; borrowing_id: string; item_name: string; name: string; kelas: string; qty: number; damaged: boolean; note: string | null; returned_at: string };
+export type BotSession = { id: string; phone: string | null; status: 'disconnected' | 'requesting' | 'waiting_pair' | 'connecting' | 'connected' | 'disconnect_request'; pairing_code: string | null; pairing_request: string | null; updated_at: string };
+export type BotMessage = { id: string; borrowing_id: string | null; phone: string | null; direction: 'in' | 'out'; kind: string | null; body: string; status: string; created_at: string };
 export interface Repo {
   listItems(): Promise<ItemStat[]>;
   getItem(id: string): Promise<ItemStat | null>;
@@ -8,9 +13,18 @@ export interface Repo {
   updateItem(id: string, i: { name?: string; category?: string; total?: number }): Promise<void>;
   softDeleteItem(id: string): Promise<void>;
   setPrinted(id: string, printed: boolean): Promise<void>;
+  importItems(rows: ImportRow[]): Promise<{ added: number; updated: number }>;
   createBorrowing(b: NewBorrowing): Promise<string>;
   activateBorrowing(id: string): Promise<void>;
   getBorrowing(id: string): Promise<Borrowing | null>;
-  listBorrowings(status: 'open' | 'all'): Promise<Borrowing[]>;
+  listBorrowings(status: 'open' | 'all' | 'pending'): Promise<Borrowing[]>;
   returnBorrowing(id: string, damaged: boolean, note?: string): Promise<void>;
+  listReturns(limit: number): Promise<ReturnRow[]>;
+  listActivity(limit: number): Promise<Activity[]>;
+  getSetting<T>(key: string): Promise<T | null>;
+  setSetting(key: string, value: unknown): Promise<void>;
+  getBot(): Promise<{ session: BotSession | null; messages: BotMessage[] }>;
+  botRequestPairing(phone: string): Promise<void>;
+  botDisconnect(): Promise<void>;
+  botQueue(phone: string, body: string, kind: string, borrowingId?: string): Promise<void>;
 }

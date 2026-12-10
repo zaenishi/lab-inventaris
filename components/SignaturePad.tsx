@@ -16,8 +16,8 @@ export default function SignaturePad({ onChange }: { onChange: (dataUrl: string)
   return (
     <div>
       <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} aria-label="Area tanda tangan"
-        className="h-32 w-full touch-none rounded-xl border-2 border-dashed border-moss/60 bg-white/70" />
-      <button type="button" onClick={clear} className="mt-1 text-sm font-semibold text-bracket underline">Ulangi tanda tangan</button>
+        className="h-32 w-full touch-none rounded-xl border-2 border-dashed border-edge/60 bg-white" />
+      <button type="button" onClick={clear} className="mt-1 text-sm font-semibold text-bark underline">Ulangi tanda tangan</button>
     </div>
   );
 }

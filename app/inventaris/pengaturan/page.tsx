@@ -1,12 +1,17 @@
 import config from '@/config';
-export default function Page() {
-  const c = config.credits;
+import { getBranding } from '@/lib/branding';
+import BrandingForm from '@/components/BrandingForm';
+export const dynamic = 'force-dynamic';
+export default async function Page() {
+  const b = await getBranding(); const c = config.credits;
   return (
-    <div className="max-w-xl space-y-4">
-      <h1 className="text-4xl font-extrabold">Pengaturan & credits</h1>
-      <section className="card p-4"><h2 className="font-bold">Konfigurasi</h2><p className="text-sm">Nama lab, logo, batas pinjam, dan fitur diubah di <code>config.js</code>, lalu deploy ulang.</p>
-        <p className="mt-2 text-sm">Lab: <b>{config.branding.labName}</b> · maks {config.borrow.maxDays} hari · maks {config.borrow.maxItemsPerUser} barang/orang</p></section>
-      <section className="card p-4"><h2 className="font-bold">Credits</h2><p>{c.github} · Instagram {c.instagram}</p><p className="text-sm text-moss">Divisi {c.division}</p></section>
+    <div className="max-w-2xl space-y-5">
+      <h1 className="h-page">Pengaturan</h1>
+      <BrandingForm initial={b} />
+      <section className="card p-4"><h2 className="font-bold">Aturan peminjaman</h2>
+        <p className="mt-1 text-sm text-soft">Maksimal {config.borrow.maxDays} hari, {config.borrow.maxItemsPerUser} barang per orang, tanda tangan {config.borrow.requireSignature ? 'wajib' : 'opsional'}. Ubah di config.js lalu deploy ulang.</p></section>
+      <section id="credits" className="card scroll-mt-20 p-4"><h2 className="font-bold">Credits</h2>
+        <p className="mt-1">{c.github}, Instagram {c.instagram}</p><p className="text-sm text-soft">Divisi {c.division}</p></section>
     </div>
   );
 }
