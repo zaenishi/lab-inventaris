@@ -1,7 +1,7 @@
 import { db } from '@/lib/db';
 import { borrowSchema } from '@/lib/schema';
 import { fail, run } from '@/lib/api';
-import config from '@/config';
+import config from '@/lib/cfg';
 export async function POST(req: Request) {
   const p = borrowSchema.safeParse(await req.json());
   if (!p.success) return fail(p.error.issues[0].message);

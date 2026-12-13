@@ -8,7 +8,7 @@ export default function Toaster() {
       <AnimatePresence>
         {items.map((t) => (
           <motion.button key={t.id} layout initial={{ y: -40, opacity: 0, scale: 0.9 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-            onClick={() => drop(t.id)} className={`pointer-events-auto card max-w-sm px-4 py-2.5 text-left text-sm font-semibold ${t.kind === 'err' ? '!border-bark text-bark' : ''}`}>{t.text}</motion.button>
+            onClick={() => drop(t.id)} className={`pointer-events-auto card max-w-sm px-4 py-2.5 text-left text-sm font-semibold shadow-lg ${t.kind === 'err' ? '!border-danger text-danger' : ''}`}>{t.text}</motion.button>
         ))}
       </AnimatePresence>
     </div>

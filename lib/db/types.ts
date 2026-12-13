@@ -27,4 +27,7 @@ export interface Repo {
   botRequestPairing(phone: string): Promise<void>;
   botDisconnect(): Promise<void>;
   botQueue(phone: string, body: string, kind: string, borrowingId?: string): Promise<void>;
+  botLog(m: { phone: string; body: string; kind: string; direction: 'in' | 'out'; status: string; borrowingId?: string }): Promise<void>;
+  botSent(borrowingId: string, kind: string): Promise<boolean>;
+  botReplyTarget(phone: string): Promise<{ id: string; name: string } | null>;
 }

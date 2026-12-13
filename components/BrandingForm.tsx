@@ -25,7 +25,7 @@ export default function BrandingForm({ initial }: { initial: { labName: string; 
         <img src={v.logo} alt="Logo saat ini" className="h-14 w-14 rounded-xl border-2 border-edge/40 bg-white object-contain p-1" />
         <div className="min-w-0 flex-1"><label className="label" htmlFor="lg">Logo (PNG, SVG, maks 250 KB)</label><input id="lg" type="file" accept="image/*" className="field !py-2" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} /></div>
       </div>
-      <button className="btn-lime" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan branding'}</button>
+      <button className="btn-primary" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan branding'}</button>
     </form>
   );
 }

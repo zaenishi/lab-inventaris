@@ -5,9 +5,9 @@ export default {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: { paper: v('paper'), panel: v('panel'), ink: v('ink'), soft: v('soft'), edge: v('edge'), leaf: v('leaf'), onleaf: v('onleaf'), lime: v('lime'), onlime: v('onlime'), bark: v('bark'), cap: v('cap'), shade: v('shade') },
-      fontFamily: { display: ['var(--font-display)', 'serif'], body: ['var(--font-body)', 'sans-serif'] },
-      borderRadius: { cap: '18px' },
+      colors: { paper: v('paper'), panel: v('panel'), ink: v('ink'), soft: v('soft'), edge: v('edge'), accent: v('accent'), onaccent: v('onaccent'), side: v('side'), onside: v('onside'), good: v('good'), warn: v('warn'), danger: v('danger') },
+      fontFamily: { display: ['var(--font-display)', 'sans-serif'], body: ['var(--font-body)', 'sans-serif'], mono: ['var(--font-mono)', 'monospace'] },
+      borderRadius: { card: '10px' },
     },
   },
   plugins: [],

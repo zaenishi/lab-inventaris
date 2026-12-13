@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ItemStat } from '@/lib/db/types';
 import { toast } from '@/lib/store';
-import config from '@/config';
+import config from '@/lib/cfg';
 import ImportExcel from './ImportExcel';
 
 export default function ItemsAdmin({ items }: { items: ItemStat[] }) {
@@ -28,7 +28,7 @@ export default function ItemsAdmin({ items }: { items: ItemStat[] }) {
         <div><label className="label" htmlFor="nn">Nama barang</label><input id="nn" required className="field" value={nw.name} onChange={(e) => setNw({ ...nw, name: e.target.value })} /></div>
         <div><label className="label" htmlFor="nc">Kategori</label><input id="nc" className="field" value={nw.category} onChange={(e) => setNw({ ...nw, category: e.target.value })} /></div>
         <div><label className="label" htmlFor="nt">Jumlah</label><input id="nt" type="number" inputMode="numeric" min={0} className="field" value={nw.total} onChange={(e) => setNw({ ...nw, total: Number(e.target.value) })} /></div>
-        <button className="btn-lime">Tambah</button>
+        <button className="btn-primary">Tambah</button>
       </form>
       {items.length === 0 && <p className="card p-6 text-center">Belum ada barang. Tambahkan satu di atas atau impor dari Excel.</p>}
       <ul className="space-y-3">
@@ -37,7 +37,7 @@ export default function ItemsAdmin({ items }: { items: ItemStat[] }) {
             <input className="field" defaultValue={i.name} aria-label={`Nama ${i.name}`} onBlur={(e) => e.target.value.trim() && e.target.value !== i.name && call(`/api/items/${i.id}`, 'PATCH', { name: e.target.value.trim() }, 'Nama diperbarui')} />
             <input type="number" inputMode="numeric" min={i.borrowed} className="field" defaultValue={i.total} aria-label={`Jumlah ${i.name}`} onBlur={(e) => Number(e.target.value) !== i.total && call(`/api/items/${i.id}`, 'PATCH', { total: Number(e.target.value) }, 'Jumlah diperbarui')} />
             <span className="text-sm text-soft">{i.borrowed} dipinjam</span>
-            <button className={confirm === i.id ? 'btn-cap' : 'btn-ghost'} onClick={() => (confirm === i.id ? (setConfirm(''), call(`/api/items/${i.id}`, 'DELETE', undefined, 'Barang dihapus')) : (setConfirm(i.id), setTimeout(() => setConfirm(''), 3500)))}>{confirm === i.id ? 'Yakin hapus?' : 'Hapus'}</button>
+            <button className={confirm === i.id ? 'btn-danger' : 'btn-ghost'} onClick={() => (confirm === i.id ? (setConfirm(''), call(`/api/items/${i.id}`, 'DELETE', undefined, 'Barang dihapus')) : (setConfirm(i.id), setTimeout(() => setConfirm(''), 3500)))}>{confirm === i.id ? 'Yakin hapus?' : 'Hapus'}</button>
           </li>
         ))}
       </ul>

@@ -60,10 +60,10 @@ export default function ImportExcel({ onDone }: { onDone: () => void }) {
             <button className="btn-ghost mt-2 !min-h-[40px]" onClick={() => setMap([...map, { col: 0, field: 'skip' }])}>Tambah pemetaan</button>
           </div>
           <div className="overflow-x-auto rounded-xl border-2 border-edge/40"><table className="w-full min-w-[420px] text-left text-sm"><thead className="bg-edge/10"><tr><th className="p-2">Baris</th><th className="p-2">Nama</th><th className="p-2">Kategori</th><th className="p-2">Jumlah</th><th className="p-2">Status</th></tr></thead>
-            <tbody>{parsed.slice(0, 6).map((p) => <tr key={p.line} className="border-t border-edge/20"><td className="p-2">{p.line}</td><td className="p-2">{p.name || '-'}</td><td className="p-2">{p.category}</td><td className="p-2">{Number.isNaN(p.total) ? '-' : p.total}</td><td className={`p-2 ${p.error ? 'text-bark' : ''}`}>{p.error || 'Siap'}</td></tr>)}</tbody></table></div>
-          <p className="text-sm"><b>{valid.length}</b> baris siap diimpor{bad.length > 0 && <>, <b className="text-bark">{bad.length}</b> dilewati karena tidak valid</>}.</p>
+            <tbody>{parsed.slice(0, 6).map((p) => <tr key={p.line} className="border-t border-edge/20"><td className="p-2">{p.line}</td><td className="p-2">{p.name || '-'}</td><td className="p-2">{p.category}</td><td className="p-2">{Number.isNaN(p.total) ? '-' : p.total}</td><td className={`p-2 ${p.error ? 'text-danger' : ''}`}>{p.error || 'Siap'}</td></tr>)}</tbody></table></div>
+          <p className="text-sm"><b>{valid.length}</b> baris siap diimpor{bad.length > 0 && <>, <b className="text-danger">{bad.length}</b> dilewati karena tidak valid</>}.</p>
           {!hasName && <p className="err">Petakan satu kolom ke Nama barang.</p>}{!hasTotal && <p className="err">Petakan satu kolom ke Jumlah.</p>}
-          <button className="btn-lime w-full sm:w-auto" disabled={busy || !valid.length || !hasName || !hasTotal} onClick={commit}>{busy ? 'Mengimpor...' : `Impor ${valid.length} barang`}</button>
+          <button className="btn-primary w-full sm:w-auto" disabled={busy || !valid.length || !hasName || !hasTotal} onClick={commit}>{busy ? 'Mengimpor...' : `Impor ${valid.length} barang`}</button>
         </>
       )}
     </section>

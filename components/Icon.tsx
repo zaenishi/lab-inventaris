@@ -13,6 +13,8 @@ const P: Record<string, string> = {
   x: 'M6 6l12 12M18 6L6 18',
   out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   check: 'M5 12l5 5 9-10',
+  alert: 'M12 3l10 18H2zM12 10v5M12 18v.5',
+  lock: 'M6 11h12v10H6zM8 11V7a4 4 0 118 0v4',
   chev: 'M9 6l6 6-6 6',
 };
 export default function Icon({ n, size = 20 }: { n: keyof typeof P | string; size?: number }) {

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import config from '@/config';
+import config from '@/lib/cfg';
 import { dayIndex, lateDaysOf, normPhone, topN } from '../format';
 import type { Repo, ItemStat, Borrowing } from './types';
 
@@ -104,7 +104,7 @@ export const supabaseRepo: Repo = {
     if (b.status === 'returned') throw new Error('Peminjaman ini sudah selesai.');
     if (!holds(b)) { // waktu tunggu habis, stoknya mungkin sudah diambil orang lain
       const it = await supabaseRepo.getItem(b.item_id);
-      if (!it || it.available < b.qty) throw new Error('Waktu habis dan stok sudah diambil. Silakan isi ulang formulir.');
+      if (!it || it.available < b.qty) throw new Error('Waktu habis dan stoknya sudah diambil orang lain. Isi formulirnya lagi.');
     }
     const now = new Date();
     const due = new Date(now.getTime() + config.borrow.maxDays * 864e5).toISOString();
@@ -162,6 +162,23 @@ export const supabaseRepo: Repo = {
   },
   async botDisconnect() {
     await sb().from('bot_sessions').upsert({ id: 'main', status: 'disconnect_request', updated_at: new Date().toISOString() });
+  },
+  async botLog(m) {
+    await sb().from('bot_messages').insert({ phone: m.phone, body: m.body, kind: m.kind, borrowing_id: m.borrowingId ?? null, direction: m.direction, status: m.status });
+  },
+  async botSent(borrowingId, kind) {
+    const { data } = await sb().from('bot_messages').select('id').eq('borrowing_id', borrowingId).eq('kind', kind).in('status', ['queued', 'sent']).limit(1);
+    return !!data?.length;
+  },
+  async botReplyTarget(phone) {
+    const c = sb();
+    const { data: last } = await c.from('bot_messages').select('borrowing_id').eq('phone', phone).eq('direction', 'out').like('kind', 'rule:%').not('borrowing_id', 'is', null).order('created_at', { ascending: false }).limit(1);
+    if (last?.[0]) {
+      const { data: one } = await c.from('borrowings').select('id,name').eq('id', last[0].borrowing_id).eq('status', 'active').maybeSingle();
+      if (one) return { id: one.id as string, name: one.name as string };
+    }
+    const { data: alt } = await c.from('borrowings').select('id,name').eq('phone', phone).eq('status', 'active').order('due_at').limit(1);
+    return alt?.[0] ? { id: alt[0].id as string, name: alt[0].name as string } : null;
   },
   async botQueue(phone, body, kind, borrowingId) {
     const { error } = await sb().from('bot_messages').insert({ phone: normPhone(phone), body, kind, borrowing_id: borrowingId ?? null, direction: 'out', status: 'queued' });

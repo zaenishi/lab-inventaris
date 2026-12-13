@@ -1,4 +1,4 @@
-import config from '@/config';
+import config from '@/lib/cfg';
 import { db } from './db';
 export type Branding = typeof config.branding;
 export async function getBranding(): Promise<Branding> {
