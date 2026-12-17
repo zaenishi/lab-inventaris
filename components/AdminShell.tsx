@@ -10,7 +10,7 @@ import BrandMark from './BrandMark';
 import Sheet from './Sheet';
 import ThemeToggle from './ThemeToggle';
 
-const NAV: [string, string, string][] = [['/inventaris', 'Home', 'home'], ['/inventaris/barang', 'Barang', 'box'], ['/inventaris/peminjaman', 'Peminjaman aktif', 'clock'], ['/inventaris/pengembalian', 'Pengembalian', 'ret'], ['/inventaris/qr', 'QR', 'qr'], ['/inventaris/bot', 'Bot', 'chat'], ['/inventaris/pengaturan', 'Pengaturan', 'gear'], ['/inventaris/pengaturan#credits', 'Credits', 'chev']];
+const NAV: [string, string, string][] = [['/inventaris', 'Home', 'home'], ['/inventaris/barang', 'Barang', 'box'], ['/inventaris/peminjaman', 'Peminjaman aktif', 'clock'], ['/inventaris/pengembalian', 'Pengembalian', 'ret'], ['/inventaris/qr', 'QR', 'qr'], ['/inventaris/bot', 'Bot', 'chat'], ['/inventaris/pengaturan', 'Pengaturan', 'gear']];
 const KEYS: Record<string, string> = { h: '/inventaris', b: '/inventaris/barang', p: '/inventaris/peminjaman', r: '/inventaris/pengembalian', q: '/inventaris/qr', o: '/inventaris/bot', s: '/inventaris/pengaturan' };
 export type Alert = { id: string; name: string; item: string; late: number };
 

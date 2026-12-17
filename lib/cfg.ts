@@ -5,6 +5,7 @@ import user from '@/config';
 export const DEFAULTS = {
   branding: { labName: 'Lab Komputer', tagline: 'Pinjam rapi, balik utuh.', logo: '/logo.svg' },
   timezoneOffsetHours: 7,
+  returnAuth: { camera: true },
   copy: { returnWarning: 'PASTIKAN TIDAK ADA KERUSAKAN YA!' },
   borrow: {
     maxDays: 3,

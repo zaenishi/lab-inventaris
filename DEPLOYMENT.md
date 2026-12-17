@@ -19,7 +19,7 @@
 | `FONNTE_TOKEN` | kalau memakai Fonnte |
 | `WA_CLOUD_TOKEN`, `WA_CLOUD_PHONE_ID`, `WA_VERIFY_TOKEN`, `WA_APP_SECRET`, `WA_CLOUD_TEMPLATE` | kalau memakai Cloud API |
 
-3. Deploy. Cetak QR dari domain produksi, karena isi QR mengikuti domain tempat halaman QR dibuka.
+3. Deploy. Cetak QR dari domain produksi, karena isi QR mengikuti domain tempat halaman QR dibuka. Vercel otomatis memakai https, yang dibutuhkan untuk pemindai QR dan otorisasi kamera.
 
 ## 3. Bot WhatsApp di Vercel
 Vercel tidak bisa menjalankan koneksi WhatsApp yang terbuka terus (Baileys). Jalan keluarnya: kirim lewat HTTP, dan jalankan pengingat lewat Cron.

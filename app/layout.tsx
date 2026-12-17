@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
 import { getBranding } from '@/lib/branding';
+import PressFeedback from '@/components/PressFeedback';
 import Toaster from '@/components/Toaster';
 import './globals.css';
 
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body>{children}<Toaster /></body>
+      <body>{children}<Toaster /><PressFeedback /></body>
     </html>
   );
 }

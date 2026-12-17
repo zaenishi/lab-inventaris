@@ -13,6 +13,8 @@ export default {
   dbProvider: 'supabase', // 'supabase' atau 'firebase'
   features: { whatsappBot: true, importExcel: true, publicTransparency: true },
   adminPinSource: 'env', // PIN pengurus dibaca dari ADMIN_PIN
+  // Pengembalian mandiri: pengurus menutup lensa kamera dengan jari sebagai tanda persetujuan. PIN tetap bisa dipakai.
+  returnAuth: { camera: true },
   copy: { returnWarning: 'PASTIKAN TIDAK ADA KERUSAKAN YA!' },
   // Bot WhatsApp. provider: 'fonnte' (jalan di Vercel), 'cloud' (WhatsApp Cloud API resmi), 'baileys' (worker sendiri).
   // Variabel pesan: {nama} {kelas} {barang} {jumlah} {hari} {tenggat} {lab}

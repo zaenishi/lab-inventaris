@@ -123,7 +123,15 @@ export const supabaseRepo: Repo = {
     const { data } = await q;
     return (data ?? []).map(mapB);
   },
-  async returnBorrowing(id, damaged, note) {
+  async listActiveFor(q) {
+    let query = sb().from('borrowings').select(`${COLS}, items(name)`).eq('status', 'active');
+    if (q.ids?.length) query = query.in('id', q.ids);
+    if (q.itemId) query = query.eq('item_id', q.itemId);
+    if (q.phone) query = query.eq('phone', q.phone);
+    const { data } = await query.limit(50);
+    return (data ?? []).map(mapB);
+  },
+  async returnBorrowing(id, damaged, note, via) {
     const c = sb();
     const { data: b } = await c.from('borrowings').select('item_id,status,name').eq('id', id).single();
     if (!b || b.status !== 'active') throw new Error('Peminjaman ini tidak aktif.');
@@ -131,7 +139,7 @@ export const supabaseRepo: Repo = {
     if (error) throw new Error(error.message);
     await c.from('returns').insert({ borrowing_id: id, damaged, note: note || null });
     if (damaged) await c.from('damage_reports').insert({ borrowing_id: id, item_id: b.item_id, note });
-    await log('borrow.return', `${b.name}${damaged ? ' (ada kerusakan)' : ''}`);
+    await log('borrow.return', `${b.name}${damaged ? ' (ada kerusakan)' : ''}${via ? `, otorisasi ${via}` : ''}`);
   },
   async listReturns(limit) {
     const { data } = await sb().from('returns').select('id,borrowing_id,damaged,note,returned_at,borrowings(name,kelas,qty,items(name))').order('returned_at', { ascending: false }).limit(limit);

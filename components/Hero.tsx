@@ -1,7 +1,9 @@
 'use client';
 import { useRef } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
+import Link from 'next/link';
 import BrandMark from './BrandMark';
+import Icon from './Icon';
 import Counter from './Counter';
 import ThemeToggle from './ThemeToggle';
 
@@ -37,6 +39,11 @@ export default function Hero({ labName, tagline, logo, kinds, units, out }: Prop
         {tagline.split(' ').map((w, i) => <span key={i} className="mr-[0.22em] inline-block overflow-hidden pb-[0.08em] align-bottom"><span data-word className="inline-block">{w}</span></span>)}
       </h1>
       <p data-hide className="mt-5 max-w-sm text-lg text-soft">Daftar barang lab beserta sisa stoknya. Siapa pun boleh melihat, tanpa login.</p>
+      <div data-hide className="mt-6 flex flex-wrap gap-2">
+        <Link href="/pindai" className="btn-primary !py-3"><Icon n="scan" size={20} />Pindai QR barang</Link>
+        <a href="#daftar" className="btn-ghost !py-3 lg:hidden">Lihat daftar</a>
+      </div>
+      <p data-hide className="mt-2 max-w-sm text-sm text-soft">Pindai untuk meminjam, atau mengembalikan barang yang sedang kamu pinjam.</p>
       <dl data-hide className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-card border-[1.5px] border-edge bg-edge lg:grid-cols-1">
         {stats.map(([l, v]) => (
           <div key={l} className="flex min-w-0 flex-col gap-1 bg-panel px-3 py-3 sm:px-4 lg:flex-row lg:items-baseline lg:justify-between lg:gap-3 lg:py-4">

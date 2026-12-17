@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BotMessage, BotSession } from '@/lib/db/types';
 import { fmtTime } from '@/lib/format';
 import { toast } from '@/lib/store';
+import CopyButton from './CopyButton';
 
 type Rule = { id: string; label: string; offset: number; enabled: boolean; template: string };
 type Settings = { enabled: boolean; provider: 'fonnte' | 'cloud' | 'baileys'; target: 'borrower' | 'admin' | 'both'; adminPhone: string; rules: Rule[] };
@@ -58,7 +59,7 @@ export default function BotPanel() {
               <button key={k} role="radio" aria-checked={prov === k} onClick={() => upd({ provider: k })} className={`rounded-card border-[1.5px] p-3 text-left transition-colors ${prov === k ? 'border-ink bg-ink text-paper' : 'border-edge/40 hover:bg-ink/5'}`}>
                 <b className="block font-display">{l}</b><span className={`mt-1 block text-sm ${prov === k ? 'text-paper/80' : 'text-soft'}`}>{d}</span></button>))}
           </div>
-          {prov === 'fonnte' && <ul className="list-disc space-y-1 pl-5 text-sm text-soft"><li>Sambungkan nomor di fonnte.com, salin token ke environment variable <code className="num">FONNTE_TOKEN</code>.</li><li>Alamat webhook untuk balasan YA/TIDAK: <code className="num break-all text-ink">{origin}/api/wa/webhook?key=NILAI_WA_WEBHOOK_SECRET</code></li><li>Pengingat harian berjalan lewat Vercel Cron {env?.cronSecret ? '(CRON_SECRET terpasang)' : '(CRON_SECRET belum dipasang)'}.</li></ul>}
+          {prov === 'fonnte' && <ul className="list-disc space-y-1 pl-5 text-sm text-soft"><li>Sambungkan nomor di fonnte.com, salin token ke environment variable <code className="num">FONNTE_TOKEN</code>.</li><li>Alamat webhook untuk balasan YA/TIDAK (ganti NILAI_WA_WEBHOOK_SECRET dengan isi variabel WA_WEBHOOK_SECRET):<div className="mt-1.5"><CopyButton value={`${origin}/api/wa/webhook?key=NILAI_WA_WEBHOOK_SECRET`} shown={`${origin}/api/wa/webhook?key=...`} /></div></li><li>Pengingat harian berjalan lewat Vercel Cron {env?.cronSecret ? '(CRON_SECRET terpasang)' : '(CRON_SECRET belum dipasang)'}.</li></ul>}
           {prov === 'cloud' && <ul className="list-disc space-y-1 pl-5 text-sm text-soft"><li>Pasang <code className="num">WA_CLOUD_TOKEN</code> dan <code className="num">WA_CLOUD_PHONE_ID</code>. Untuk pesan di luar jendela 24 jam, pasang juga <code className="num">WA_CLOUD_TEMPLATE</code> (template dengan satu variabel isi pesan).</li><li>Callback URL di dashboard Meta: <code className="num break-all text-ink">{origin}/api/wa/webhook</code> dengan Verify Token sama seperti <code className="num">WA_VERIFY_TOKEN</code>.</li></ul>}
           {prov === 'baileys' && (
             <div className="space-y-3">
@@ -73,8 +74,7 @@ export default function BotPanel() {
               {code && status !== 'connected' && (
                 <div className="rounded-card border-[1.5px] border-dashed border-edge p-4 text-center">
                   <p className="text-sm text-soft">Di WhatsApp: Perangkat tertaut, Tautkan perangkat, Tautkan dengan nomor telepon. Masukkan kode ini.</p>
-                  <p className="num my-2 select-all text-4xl font-bold tracking-widest sm:text-5xl">{code}</p>
-                  <button className="btn-ghost !min-h-[40px]" onClick={() => { navigator.clipboard?.writeText(code.replace('-', '')); toast('Kode disalin'); }}>Salin kode</button>
+                  <div className="mx-auto my-3 max-w-xs"><CopyButton value={code.replace('-', '')} shown={code} /></div>
                 </div>)}
               <p className="text-sm text-soft">Worker ada di folder <code className="num">bot/</code> dan harus berjalan di server sendiri.</p>
             </div>

@@ -18,7 +18,8 @@ export interface Repo {
   activateBorrowing(id: string): Promise<void>;
   getBorrowing(id: string): Promise<Borrowing | null>;
   listBorrowings(status: 'open' | 'all' | 'pending'): Promise<Borrowing[]>;
-  returnBorrowing(id: string, damaged: boolean, note?: string): Promise<void>;
+  returnBorrowing(id: string, damaged: boolean, note?: string, via?: string): Promise<void>;
+  listActiveFor(q: { ids?: string[]; itemId?: string; phone?: string }): Promise<Borrowing[]>;
   listReturns(limit: number): Promise<ReturnRow[]>;
   listActivity(limit: number): Promise<Activity[]>;
   getSetting<T>(key: string): Promise<T | null>;
